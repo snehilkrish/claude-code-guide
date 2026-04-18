@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Complete Claude Code Guide for PMs</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,800;1,9..144,400&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F4F0;--surface:#FFF;--border:#E0DDD6;--text:#1A1A1A;--text-muted:#5C5C5C;--accent-build:#C6792E;--accent-build-bg:#FFF4E8;--accent-connect:#2E7BB8;--accent-connect-bg:#E8F2FC;--accent-scale:#7B4DC9;--accent-scale-bg:#F2EAFC;--accent-auto:#2A8B5E;--accent-auto-bg:#E6F6EE;--accent-perf:#C44545;--accent-perf-bg:#FCEAEA;--info:#2E7BB8;--info-bg:#E8F2FC;--warn:#C6792E;--warn-bg:#FFF4E8;--terminal-bg:#1C1F26;--terminal-border:#2E3340;--terminal-text:#D8D8D8;--terminal-muted:#7A7F8C}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+.container{max-width:1100px;margin:0 auto;padding:60px 40px 80px}
+
+/* HEADER */
+.header{text-align:center;margin-bottom:72px}
+.header::after{content:'';display:block;width:80px;height:3px;background:linear-gradient(90deg,var(--accent-build),var(--accent-connect),var(--accent-scale));margin:32px auto 0;border-radius:2px}
+.header h1{font-family:'Fraunces',serif;font-weight:800;font-size:42px;line-height:1.15;letter-spacing:-1px;margin-bottom:16px;color:var(--text)}
+.header p{color:var(--text-muted);font-size:16px;max-width:620px;margin:0 auto;line-height:1.6}
+
+/* TABLE OF CONTENTS */
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px 32px;margin-bottom:56px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.toc h2{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin-bottom:16px;color:var(--text)}
+.toc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 32px}
+.toc a{color:var(--accent-connect);text-decoration:none;font-size:14px;line-height:1.8;display:flex;align-items:center;gap:8px}
+.toc a:hover{text-decoration:underline}
+.toc .num{color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:12px;min-width:24px}
+
+/* SECTION HEADERS */
+.section{margin-bottom:64px}
+.section-header{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:14px;border-bottom:2px solid var(--border)}
+.section-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.section-title{font-family:'Fraunces',serif;font-weight:600;font-size:24px;color:var(--text)}
+
+/* INFO/TIP BOXES */
+.info-box{border-radius:12px;padding:20px 24px;margin-bottom:20px;border:1px solid}
+.info-box.blue{background:var(--info-bg);border-color:#C4DBEF}
+.info-box.orange{background:var(--warn-bg);border-color:#F0D4B0}
+.info-box.green{background:var(--accent-auto-bg);border-color:#B0DFC8}
+.info-box.purple{background:var(--accent-scale-bg);border-color:#D0BFF0}
+.info-box h4{font-family:'Fraunces',serif;font-size:15px;font-weight:600;margin-bottom:6px}
+.info-box p,.info-box li{font-size:13.5px;line-height:1.6;color:var(--text)}
+
+/* COMPARISON TABLE */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.compare-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.compare-card h3{padding:16px 20px;font-family:'Fraunces',serif;font-size:16px;font-weight:600;border-bottom:1px solid var(--border)}
+.compare-card .body{padding:20px}
+.compare-card .body p{font-size:13.5px;line-height:1.6;color:var(--text-muted);margin-bottom:12px}
+.compare-card .body p:last-child{margin-bottom:0}
+.compare-card .body strong{color:var(--text)}
+
+/* STEP CARDS */
+.step{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.step-header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);background:#FAFAF8}
+.step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;flex-shrink:0;color:#fff}
+.step-label{font-family:'Fraunces',serif;font-weight:600;font-size:15px}
+.step-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.step-text{padding:20px;border-right:1px solid var(--border)}
+.step-text p{font-size:13.5px;line-height:1.6;color:var(--text-muted);margin-bottom:10px}
+.step-text p:last-child{margin-bottom:0}
+
+/* OS TABS */
+.os-tabs{display:flex;gap:8px;margin-bottom:20px}
+.os-tab{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);transition:.2s}
+.os-tab.active{background:var(--accent-connect);color:#fff;border-color:var(--accent-connect)}
+.os-content{display:none}
+.os-content.active{display:block}
+
+/* TERMINAL */
+.terminal{background:var(--terminal-bg);display:flex;flex-direction:column;min-height:120px;border-radius:0}
+.terminal.rounded{border-radius:12px;overflow:hidden;margin-bottom:16px}
+.terminal-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:rgba(255,255,255,.04);border-bottom:1px solid var(--terminal-border)}
+.terminal-dot{width:8px;height:8px;border-radius:50%}
+.terminal-dot.r{background:#FF5F57}.terminal-dot.y{background:#FEBC2E}.terminal-dot.g{background:#28C840}
+.terminal-title{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--terminal-muted);margin-left:8px}
+.terminal-body{padding:16px 18px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.7;flex:1;overflow:hidden}
+.terminal-body .prompt{color:#6FD0A0}.terminal-body .cmd{color:var(--terminal-text)}.terminal-body .output{color:var(--terminal-muted)}
+.terminal-body .highlight{color:#F0A05A}.terminal-body .blue{color:#7BBBF0}.terminal-body .purple{color:#B58DF0}
+.terminal-body .green{color:#6FD0A0}.terminal-body .red{color:#F07B7B}.terminal-body .dim{opacity:.45;color:var(--terminal-text)}
+.terminal-body .line{margin-bottom:2px}
+.terminal-body .cursor{display:inline-block;width:7px;height:14px;background:var(--terminal-text);opacity:.7;animation:blink 1s step-end infinite;vertical-align:middle;margin-left:2px}
+@keyframes blink{50%{opacity:0}}
+.cmd-explain{background:rgba(240,160,90,.08);border-left:3px solid var(--accent-build);padding:10px 14px;margin:8px 0;font-family:'DM Sans',sans-serif;font-size:12px;line-height:1.5;color:var(--text-muted);border-radius:0 6px 6px 0}
+.cmd-explain strong{color:var(--text)}
+
+/* CHAT MOCKUP */
+.chat-mock{background:var(--terminal-bg);display:flex;flex-direction:column;min-height:200px}
+.chat-bubble{margin:6px 14px;padding:10px 14px;border-radius:10px;font-size:12px;line-height:1.55;max-width:85%}
+.chat-bubble.user{background:rgba(123,187,240,.15);border:1px solid rgba(123,187,240,.25);align-self:flex-end;color:#7BBBF0}
+.chat-bubble.agent{background:rgba(111,208,160,.12);border:1px solid rgba(111,208,160,.2);align-self:flex-start;color:#6FD0A0}
+.chat-bubble.system{background:rgba(181,141,240,.12);border:1px solid rgba(181,141,240,.2);align-self:flex-start;color:#B58DF0;font-family:'JetBrains Mono',monospace;font-size:11px}
+
+/* FEATURE BLOCKS (from original) */
+.layer{margin-bottom:64px}
+.layer-header{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.layer-number{font-family:'Fraunces',serif;font-weight:300;font-size:36px;line-height:1;opacity:.3}
+.layer-title{font-family:'Fraunces',serif;font-weight:600;font-size:22px}
+.layer-subtitle{color:var(--text-muted);font-size:13px;margin-left:auto;font-style:italic}
+.feature-block{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.feature-block::before{content:'';display:block;height:3px}
+.feature-top{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.feature-info{padding:28px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--border)}
+.feature-info .tag{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;padding:4px 10px;border-radius:4px;margin-bottom:12px;width:fit-content}
+.feature-info h3{font-family:'Fraunces',serif;font-weight:600;font-size:18px;margin-bottom:8px;letter-spacing:-.3px;color:var(--text)}
+.feature-info .desc{color:var(--text-muted);font-size:13.5px;line-height:1.6;margin-bottom:14px}
+.feature-info .example-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px;color:var(--text-muted)}
+.feature-info .example-text{font-size:13px;color:var(--text);line-height:1.55;padding-left:12px;border-left:2px solid var(--border);font-style:italic;opacity:.8}
+.layer-build .layer-number,.layer-build .layer-title{color:var(--accent-build)}.layer-build .feature-block::before{background:var(--accent-build)}.layer-build .tag{background:var(--accent-build-bg);color:var(--accent-build)}
+.layer-connect .layer-number,.layer-connect .layer-title{color:var(--accent-connect)}.layer-connect .feature-block::before{background:var(--accent-connect)}.layer-connect .tag{background:var(--accent-connect-bg);color:var(--accent-connect)}
+.layer-scale .layer-number,.layer-scale .layer-title{color:var(--accent-scale)}.layer-scale .feature-block::before{background:var(--accent-scale)}.layer-scale .tag{background:var(--accent-scale-bg);color:var(--accent-scale)}
+.layer-auto .layer-number,.layer-auto .layer-title{color:var(--accent-auto)}.layer-auto .feature-block::before{background:var(--accent-auto)}.layer-auto .tag{background:var(--accent-auto-bg);color:var(--accent-auto)}
+.layer-perf .layer-number,.layer-perf .layer-title{color:var(--accent-perf)}.layer-perf .feature-block::before{background:var(--accent-perf)}.layer-perf .tag{background:var(--accent-perf-bg);color:var(--accent-perf)}
+
+/* COMMAND TABLE */
+.cmd-table{width:100%;border-collapse:collapse;margin-bottom:24px;background:var(--surface);border-radius:14px;overflow:hidden;border:1px solid var(--border)}
+.cmd-table thead{background:#FAFAF8}
+.cmd-table th{text-align:left;padding:12px 16px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);border-bottom:1px solid var(--border)}
+.cmd-table td{padding:10px 16px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:top}
+.cmd-table tr:last-child td{border-bottom:none}
+.cmd-table code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--terminal-bg);color:#F0A05A;padding:2px 6px;border-radius:4px}
+.cmd-table .level{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;padding:3px 8px;border-radius:4px;display:inline-block}
+.cmd-table .level.basic{background:var(--accent-auto-bg);color:var(--accent-auto)}
+.cmd-table .level.mid{background:var(--accent-connect-bg);color:var(--accent-connect)}
+.cmd-table .level.adv{background:var(--accent-scale-bg);color:var(--accent-scale)}
+.cmd-table .level.hidden{background:var(--accent-perf-bg);color:var(--accent-perf)}
+
+/* CALLOUT */
+.callout{margin-top:56px;padding:32px 36px;border-radius:16px;background:linear-gradient(135deg,var(--accent-build-bg),var(--accent-scale-bg));border:1px solid var(--border);text-align:center}
+.callout p{font-family:'Fraunces',serif;font-style:italic;font-size:18px;line-height:1.6;color:var(--text)}
+.callout .attribution{margin-top:14px;font-family:'DM Sans',sans-serif;font-style:normal;font-size:13px;color:var(--text-muted)}
+
+/* RESPONSIVE */
+@media(max-width:800px){
+.container{padding:40px 16px 60px}.header h1{font-size:28px}.feature-top,.step-body,.compare,.toc-grid{grid-template-columns:1fr}
+.feature-info,.step-text{border-right:none;border-bottom:1px solid var(--border)}.layer-subtitle{display:none}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ====================== HEADER ====================== -->
+<div class="header">
+  <h1>The Complete Claude Code Guide<br>for Product Managers</h1>
+  <p>From zero to agentic coding - installation, capabilities, every command, and the mindset shift. No fear, no jargon, just clarity.</p>
+</div>
+
+<!-- ====================== TABLE OF CONTENTS ====================== -->
+<div class="toc">
+  <h2>What's Inside</h2>
+  <div class="toc-grid">
+    <a href="#chat-vs-terminal"><span class="num">01</span> Chat vs Terminal - What's the difference?</a>
+    <a href="#install"><span class="num">02</span> Install Claude Code (Mac + Windows)</a>
+    <a href="#first-run"><span class="num">03</span> Your first 5 minutes with Claude Code</a>
+    <a href="#stack"><span class="num">04</span> The 20-capability stack (5 layers)</a>
+    <a href="#commands"><span class="num">05</span> Every slash command - basic to hidden</a>
+    <a href="#mindset"><span class="num">06</span> The PM mindset shift</a>
+  </div>
+</div>
+
+<!-- ====================== SECTION 1: CHAT vs TERMINAL ====================== -->
+<div class="section" id="chat-vs-terminal">
+  <div class="section-header">
+    <div class="section-icon" style="background:var(--info-bg);color:var(--info)">?</div>
+    <div class="section-title">Chat vs Terminal - What's the Difference?</div>
+  </div>
+
+  <div class="info-box blue">
+    <h4>Why this matters</h4>
+    <p>If you've only used Claude through the chat window (like this conversation), the "terminal" might sound intimidating. It's not. Here's the difference in plain English.</p>
+  </div>
+
+  <div class="compare">
+    <div class="compare-card">
+      <h3 style="background:var(--info-bg);color:var(--accent-connect)">Claude Chat (claude.ai)</h3>
+      <div class="body">
+        <p><strong>What it is:</strong> The web/app interface you're using right now. You type a message, Claude replies. Like texting.</p>
+        <p><strong>What it can do:</strong> Answer questions, write content, analyze files you upload, create documents. Everything stays inside the chat window.</p>
+        <p><strong>What it can't do:</strong> Touch your actual files. Install software. Run code on your machine. Make changes to a real codebase.</p>
+        <p><strong>Analogy:</strong> Like calling an architect and describing your dream house over the phone.</p>
+      </div>
+    </div>
+    <div class="compare-card">
+      <h3 style="background:var(--accent-auto-bg);color:var(--accent-auto)">Claude Code (terminal)</h3>
+      <div class="body">
+        <p><strong>What it is:</strong> A tool that runs in your computer's terminal (command line). You type instructions, Claude reads your files, writes code, and makes real changes.</p>
+        <p><strong>What it can do:</strong> Read your entire codebase, create/edit files, run tests, commit to git, deploy code, install packages. It takes action.</p>
+        <p><strong>What it can't do:</strong> Nothing outside the folder you point it to. It can't access your emails, browse the web, or touch files you don't allow.</p>
+        <p><strong>Analogy:</strong> Like having the architect in your house, measuring walls, drawing plans, and handing them to the builder - all in one.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box orange">
+    <h4>What even is a "terminal"?</h4>
+    <p>A terminal is a text-based window where you type commands to your computer. On Mac, it's the app called <strong>Terminal</strong>. On Windows, it's <strong>PowerShell</strong> or <strong>Command Prompt</strong>. Think of it as texting your computer directly instead of clicking buttons. Every command you type does something - navigate folders, install apps, run programs. Claude Code lives here because it needs direct access to your files and system.</p>
+  </div>
+
+  <div class="terminal rounded">
+    <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">Terminal - This is what a terminal looks like</span></div>
+    <div class="terminal-body">
+      <div class="line"><span class="prompt">$ </span><span class="cmd">cd my-project</span></div>
+      <div class="line"><span class="dim">  ^ This means "go into the folder called my-project"</span></div>
+      <div class="line"><br></div>
+      <div class="line"><span class="prompt">$ </span><span class="cmd">claude</span></div>
+      <div class="line"><span class="dim">  ^ This starts Claude Code. That's it. One word.</span></div>
+      <div class="line"><br></div>
+      <div class="line"><span class="green">Claude Code v1.x</span></div>
+      <div class="line"><span class="output">Welcome! I can see your project files.</span></div>
+      <div class="line"><span class="output">What would you like to work on?</span></div>
+      <div class="line"><br></div>
+      <div class="line"><span class="prompt">> </span><span class="cmd">Explain what this project does</span><span class="cursor"></span></div>
+      <div class="line"><span class="dim">  ^ Now you just talk to Claude in plain English, like the chat.</span></div>
+    </div>
+  </div>
+  <div class="cmd-explain"><strong>Key takeaway:</strong> Once Claude Code is running, you talk to it the same way you talk to Claude in chat. The only difference is it can see and change your real files.</div>
+</div>
+
+<!-- ====================== SECTION 2: INSTALLATION ====================== -->
+<div class="section" id="install">
+  <div class="section-header">
+    <div class="section-icon" style="background:var(--accent-auto-bg);color:var(--accent-auto)">+</div>
+    <div class="section-title">Install Claude Code - Step by Step</div>
+  </div>
+
+  <div class="info-box green">
+    <h4>Before you start</h4>
+    <p>You need a <strong>paid Claude account</strong> (Pro at $20/mo, or Max at $100/mo). The free plan doesn't include Claude Code. Installation takes under 5 minutes.</p>
+  </div>
+
+  <div class="os-tabs">
+    <div class="os-tab active" onclick="switchOS('mac')">macOS</div>
+    <div class="os-tab" onclick="switchOS('win')">Windows</div>
+  </div>
+
+  <!-- macOS Install -->
+  <div class="os-content active" id="os-mac">
+
+    <div class="step">
+      <div class="step-header"><div class="step-num" style="background:var(--accent-auto)">1</div><div class="step-label">Open Terminal</div></div>
+      <div class="step-body">
+        <div class="step-text">
+          <p><strong>How to find it:</strong> Press <strong>Cmd + Space</strong> to open Spotlight, type "Terminal", press Enter.</p>
+          <p>A dark window with a blinking cursor will appear. This is your terminal.</p>
+        </div>
+        <div class="terminal">
+          <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">Terminal - macOS</span></div>
+          <div class="terminal-body">
+            <div class="line"><span class="output">Last login: Mon Apr 14 09:30:12</span></div>
+            <div class="line"><span class="prompt">your-name@MacBook ~ $ </span><span class="cursor"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header"><div class="step-num" style="background:var(--accent-auto)">2</div><div class="step-label">Install Claude Code (one command)</div></div>
+      <div class="step-body">
+        <div class="step-text">
+          <p>Copy and paste the command shown on the right, then press <strong>Enter</strong>.</p>
+          <p>This downloads the native installer from Anthropic. It handles everything automatically - no other software needed.</p>
+          <p>Alternatively, if you use Homebrew: <code style="font-family:'JetBrains Mono';font-size:12px;background:var(--terminal-bg);color:#F0A05A;padding:2px 6px;border-radius:4px">brew install claude-code</code></p>
+        </div>
+        <div class="terminal">
+          <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">Terminal - Install</span></div>
+          <div class="terminal-body">
+            <div class="line"><span class="prompt">$ </span><span class="cmd">curl -fsSL https://claude.ai/install.sh | sh</span></div>
+            <div class="line"><br></div>
+            <div class="line"><span class="output">Downloading Claude Code...</span></div>
+            <div class="line"><span class="green">##########</span><span class="output"> 100%</span></div>
+            <div class="line"><span class="green">Claude Code installed successfully!</span></div>
+            <div class="line"><span class="output">Run </span><span class="highlight">claude</span><span class="output"> to get started.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cmd-explain"><strong>What does this command do?</strong> <code>curl</code> downloads a file from the internet. The <code>| sh</code> part tells your computer to run it as a script. It's the standard way to install command-line tools on Mac.</div>
+
+    <div class="step">
+      <div class="step-header"><div class="step-num" style="background:var(--accent-auto)">3</div><div class="step-label">Start Claude Code & log in</div></div>
+      <div class="step-body">
+        <div class="step-text">
+          <p>Type <strong>claude</strong> and press Enter. That's it.</p>
+          <p>Your browser will open asking you to log into your Anthropic account. Click "Allow" and come back to the terminal.</p>
+          <p>You'll see Claude Code's welcome screen. You're ready to go.</p>
+        </div>
+        <div class="terminal">
+          <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">Terminal - First run</span></div>
+          <div class="terminal-body">
+            <div class="line"><span class="prompt">$ </span><span class="cmd">claude</span></div>
+            <div class="line"><br></div>
+            <div class="line"><span class="blue">Opening browser for authentication...</span></div>
+            <div class="line"><span class="green">Authenticated successfully!</span></div>
+            <div class="line"><br></div>
+            <div class="line"><span class="highlight">Welcome to Claude Code v1.x</span></div>
+            <div class="line"><span class="output">Type a message or /help for commands.</span></div>
+            <div class="line"><br></div>
+            <div class="line"><span class="prompt">> </span><span class="cursor"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Windows Install -->
+  <div class="os-content" id="os-win">
+
+    <div class="step">
+      <div class="step-header"><div class="step-num" style="background:var(--accent-connect)">1</div><div class="step-label">Install Git for Windows (prerequisite)</div></div>
+      <div class="step-body">
+        <div class="step-text">
+          <p>Go to <strong>git-scm.com/install/win</strong> and download the installer.</p>
+          <p>Run it. Click "Next" on every screen - defaults are fine. This gives you Git Bash, which Claude Code needs.</p>
+          <p>If you already have Git installed, skip this step.</p>
+        </div>
+        <div class="terminal">
+          <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">What you'll see after install</span></div>
+          <div class="terminal-body">
+            <div class="line"><span class="green">Git for Windows installed</span></div>
+            <div class="line"><span class="output">Includes: Git Bash, Git GUI</span></div>
+            <div class="line"><br></div>
+            <div class="line"><span class="dim">This gives your Windows PC the</span></div>
+            <div class="line"><span class="dim">"Bash" shell Claude Code needs.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header"><div class="step-num" style="background:var(--accent-connect)">2</div><div class="step-label">Open PowerShell</div></div>
+      <div class="step-body">
+        <div class="step-text">
+          <p>Press the <strong>Windows key</strong>, type "Terminal" or "PowerShell", then click it.</p>
+          <p>Tip: Right-click and "Run as administrator" to avoid permission issues.</p>
+          <p>You'll know you're in PowerShell if you see <strong>PS C:\Users\YourName></strong> at the start of the line.</p>
+        </div>
+        <div class="terminal">
+          <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">PowerShell - Windows</span></div>
+          <div class="terminal-body">
+            <div class="line"><span class="blue">Windows PowerShell</span></div>
+            <div class="line"><span class="output">Copyright (C) Microsoft Corporation.</span></div>
+            <div class="line"><br></div>
+            <div class="line"><span class="prompt">PS C:\Users\Snehil> </span><span class="cursor"></span></div>
+            <div class="line"><span class="dim">  ^ "PS" means PowerShell. This is your starting point.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header"><div class="step-num" style="background:var(--accent-connect)">3</div><div class="step-label">Install Claude Code (one command)</div></div>
+      <div class="step-body">
+        <div class="step-text">
+          <p>Copy and paste the command shown on the right into PowerShell, then press <strong>Enter</strong>.</p>
+          <p>This downloads and installs Claude Code. No Node.js required with the native installer.</p>
+          <p>Alternative: <code style="font-family:'JetBrains Mono';font-size:12px;background:var(--terminal-bg);color:#F0A05A;padding:2px 6px;border-radius:4px">winget install Anthropic.ClaudeCode</code></p>
+        </div>
+        <div class="terminal">
+          <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">PowerShell - Install</span></div>
+          <div class="terminal-body">
+            <div class="line"><span class="prompt">PS> </span><span class="cmd">irm https://claude.ai/install.ps1 | iex</span></div>
+            <div class="line"><br></div>
+            <div class="line"><span class="output">Downloading Claude Code...</span></div>
+            <div class="line"><span class="green">##########</span><span class="output"> 100%</span></div>
+            <div class="line"><span class="green">Claude Code installed successfully!</span></div>
+            <div class="line"><span class="output">Run </span><span class="highlight">claude</span><span class="output"> to get started.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cmd-explain"><strong>What does this command do?</strong> <code>irm</code> (Invoke-RestMethod) downloads a script. <code>| iex</code> (Invoke-Expression) runs it. It's the PowerShell equivalent of Mac's <code>curl | sh</code>.</div>
+
+    <div class="step">
+      <div class="step-header"><div class="step-num" style="background:var(--accent-connect)">4</div><div class="step-label">Start Claude Code & log in</div></div>
+      <div class="step-body">
+        <div class="step-text">
+          <p>Type <strong>claude</strong> and press Enter.</p>
+          <p>Your browser will open for login. Approve it and return to PowerShell.</p>
+          <p>Claude Code is now running. Talk to it in plain English.</p>
+        </div>
+        <div class="terminal">
+          <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">PowerShell - First run</span></div>
+          <div class="terminal-body">
+            <div class="line"><span class="prompt">PS> </span><span class="cmd">claude</span></div>
+            <div class="line"><br></div>
+            <div class="line"><span class="blue">Opening browser for authentication...</span></div>
+            <div class="line"><span class="green">Authenticated successfully!</span></div>
+            <div class="line"><br></div>
+            <div class="line"><span class="highlight">Welcome to Claude Code v1.x</span></div>
+            <div class="line"><span class="output">Type a message or /help for commands.</span></div>
+            <div class="line"><br></div>
+            <div class="line"><span class="prompt">> </span><span class="cursor"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== SECTION 3: FIRST RUN ====================== -->
+<div class="section" id="first-run">
+  <div class="section-header">
+    <div class="section-icon" style="background:var(--accent-build-bg);color:var(--accent-build)">></div>
+    <div class="section-title">Your First 5 Minutes with Claude Code</div>
+  </div>
+
+  <div class="info-box orange">
+    <h4>What to try right now</h4>
+    <p>Once Claude Code is running, try these in order. Each one teaches you something about how it works. You don't need any coding knowledge.</p>
+  </div>
+
+  <div class="terminal rounded">
+    <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">claude-code - your first session</span></div>
+    <div class="terminal-body">
+      <div class="line"><span class="dim">-- TRY 1: Ask it what it can see --</span></div>
+      <div class="line"><span class="prompt">> </span><span class="cmd">What files are in this folder?</span></div>
+      <div class="line"><span class="output">Claude will list every file it can see.</span></div>
+      <div class="line"><br></div>
+      <div class="line"><span class="dim">-- TRY 2: Ask it to explain something --</span></div>
+      <div class="line"><span class="prompt">> </span><span class="cmd">Explain what this project does in simple terms</span></div>
+      <div class="line"><span class="output">Claude reads your files and summarizes the project.</span></div>
+      <div class="line"><br></div>
+      <div class="line"><span class="dim">-- TRY 3: Ask it to create something --</span></div>
+      <div class="line"><span class="prompt">> </span><span class="cmd">Create a README.md explaining this project</span></div>
+      <div class="line"><span class="output">Claude creates an actual file on your computer.</span></div>
+      <div class="line"><br></div>
+      <div class="line"><span class="dim">-- TRY 4: Use a slash command --</span></div>
+      <div class="line"><span class="prompt">> </span><span class="cmd">/help</span></div>
+      <div class="line"><span class="output">Shows all available commands.</span></div>
+      <div class="line"><br></div>
+      <div class="line"><span class="dim">-- TRY 5: Check what you've spent --</span></div>
+      <div class="line"><span class="prompt">> </span><span class="cmd">/cost</span></div>
+      <div class="line"><span class="output">Shows tokens used and estimated cost.</span></div>
+    </div>
+  </div>
+
+  <div class="info-box green">
+    <h4>Claude Code always asks before doing anything risky</h4>
+    <p>If Claude wants to delete a file, install something, or run a command, it will ask for your approval first. You're always in control. Just type <strong>y</strong> (yes) or <strong>n</strong> (no). Nothing happens without your permission.</p>
+  </div>
+</div>
+
+<!-- ====================== SECTION 4: THE STACK ====================== -->
+<div class="section" id="stack">
+  <div class="section-header">
+    <div class="section-icon" style="background:var(--accent-scale-bg);color:var(--accent-scale)">#</div>
+    <div class="section-title">The 20-Capability Stack - 5 Layers</div>
+  </div>
+
+  <!-- LAYER 1: BUILD -->
+  <div class="layer layer-build">
+    <div class="layer-header">
+      <span class="layer-number">01</span>
+      <span class="layer-title">Build - How It Writes Code</span>
+      <span class="layer-subtitle">The basics most people stop at</span>
+    </div>
+
+    <div class="feature-block"><div class="feature-top">
+      <div class="feature-info">
+        <span class="tag">Vibe Coding</span>
+        <h3>Natural Language to Full App</h3>
+        <p class="desc">Describe what you want in plain English. Claude writes the entire app - frontend, backend, database.</p>
+        <p class="example-label">Example</p>
+        <p class="example-text">"Build me a customer feedback dashboard with a sentiment chart, filterable table, and CSV export."</p>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">claude-code</span></div>
+        <div class="terminal-body">
+          <div class="line"><span class="prompt">> </span><span class="cmd">build a feedback dashboard with sentiment analysis</span></div>
+          <div class="line"><span class="dim">  ^ Just type what you want in plain English</span></div>
+          <div class="line"><br></div>
+          <div class="line"><span class="highlight">Planning architecture...</span></div>
+          <div class="line"><span class="output">  Creating 4 files:</span></div>
+          <div class="line"><span class="output">  |-- </span><span class="blue">src/app.tsx</span></div>
+          <div class="line"><span class="output">  |-- </span><span class="blue">src/SentimentChart.tsx</span></div>
+          <div class="line"><span class="output">  |-- </span><span class="blue">src/FeedbackTable.tsx</span></div>
+          <div class="line"><span class="output">  +-- </span><span class="blue">src/utils/export.ts</span></div>
+          <div class="line"><span class="green">Done.</span> <span class="dim">Run: npm start</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top">
+      <div class="feature-info">
+        <span class="tag">Plan Mode</span>
+        <h3>Architecture-First Planning</h3>
+        <p class="desc">Claude maps the system, asks clarifying questions, and presents a plan before writing a single line.</p>
+        <p class="example-label">Example</p>
+        <p class="example-text">"Refactor our monolith checkout into separate payment and order services."</p>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">claude-code - plan mode</span></div>
+        <div class="terminal-body">
+          <div class="line"><span class="highlight">Plan: Checkout Decomposition</span></div>
+          <div class="line"><br></div>
+          <div class="line"><span class="output">Questions before I start:</span></div>
+          <div class="line"><span class="output">  1. Payment webhooks on Stripe or Adyen?</span></div>
+          <div class="line"><span class="output">  2. Does order service need inventory lock?</span></div>
+          <div class="line"><br></div>
+          <div class="line"><span class="blue">  Step 1</span><span class="output"> Extract PaymentService interface</span></div>
+          <div class="line"><span class="blue">  Step 2</span><span class="output"> Create OrderService with saga pattern</span></div>
+          <div class="line"><span class="blue">  Step 3</span><span class="output"> Wire event bus between services</span></div>
+          <div class="line"><br></div>
+          <div class="line"><span class="dim">Approve plan? [y/n]</span><span class="cursor"></span></div>
+          <div class="line"><span class="dim">  ^ Claude waits for your OK before doing anything</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top">
+      <div class="feature-info">
+        <span class="tag">CLAUDE.md</span>
+        <h3>Persistent Project Memory</h3>
+        <p class="desc">A file Claude reads every session - architecture, conventions, constraints. Set context once, it sticks forever.</p>
+        <p class="example-label">Example</p>
+        <p class="example-text">"We use Zustand for state, never Redux. API calls go through /lib/api only. German locale for dates."</p>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">CLAUDE.md - your project's brain</span></div>
+        <div class="terminal-body">
+          <div class="line"><span class="highlight"># Project: Autohero Mobile App</span></div>
+          <div class="line"><span class="blue">## Stack</span></div>
+          <div class="line"><span class="output">- React Native + TypeScript</span></div>
+          <div class="line"><span class="output">- Zustand for state (never Redux)</span></div>
+          <div class="line"><span class="blue">## Conventions</span></div>
+          <div class="line"><span class="output">- German locale for all dates</span></div>
+          <div class="line"><span class="output">- No inline styles; use Tailwind</span></div>
+          <div class="line"><span class="blue">## Constraints</span></div>
+          <div class="line"><span class="output">- Bundle size &lt; 5MB</span></div>
+          <div class="line"><br></div>
+          <div class="line"><span class="dim">^ Claude reads this automatically every session</span></div>
+          <div class="line"><span class="dim">  Create it with: /init</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top">
+      <div class="feature-info">
+        <span class="tag">Extended Thinking</span>
+        <h3>Step-by-Step Reasoning</h3>
+        <p class="desc">Claude reasons through the problem before acting. Plans before it builds. Demo quality vs production quality.</p>
+        <p class="example-label">Example</p>
+        <p class="example-text">"Find and fix the race condition in our checkout flow causing duplicate orders."</p>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">claude-code - thinking</span></div>
+        <div class="terminal-body">
+          <div class="line"><span class="purple">Thinking...</span></div>
+          <div class="line"><span class="dim">  User submits order - API call fires</span></div>
+          <div class="line"><span class="dim">  Button not disabled - second click</span></div>
+          <div class="line"><span class="dim">  No idempotency key on endpoint</span></div>
+          <div class="line"><br></div>
+          <div class="line"><span class="highlight">Root cause:</span><span class="output"> Missing idempotency key</span></div>
+          <div class="line"><span class="green">Fix 1:</span><span class="output"> Add idempotency header (server)</span></div>
+          <div class="line"><span class="green">Fix 2:</span><span class="output"> Disable button on first click</span></div>
+          <div class="line"><br></div>
+          <div class="line"><span class="dim">^ Claude shows its reasoning before acting</span></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- LAYER 2: CONNECT -->
+  <div class="layer layer-connect">
+    <div class="layer-header">
+      <span class="layer-number">02</span>
+      <span class="layer-title">Connect - How It Plugs Into Your Stack</span>
+      <span class="layer-subtitle">Where most teams leave value on the table</span>
+    </div>
+
+    <div class="feature-block"><div class="feature-top">
+      <div class="feature-info">
+        <span class="tag">MCP</span><h3>Universal API Bridge</h3>
+        <p class="desc">Connect Claude to Slack, GitHub, Jira, databases, any API. No custom code. The biggest protocol shift of the year.</p>
+        <p class="example-label">Example</p>
+        <p class="example-text">"Pull all P0 bugs from Jira, summarize them, post a digest to #engineering in Slack."</p>
+      </div>
+      <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">MCP = Model Context Protocol</span></div>
+        <div class="terminal-body">
+          <div class="line"><span class="blue">Connected servers:</span></div>
+          <div class="line"><span class="output">  |-- jira-mcp     </span><span class="green">online</span></div>
+          <div class="line"><span class="output">  |-- slack-mcp     </span><span class="green">online</span></div>
+          <div class="line"><span class="output">  +-- postgres-mcp  </span><span class="green">online</span></div>
+          <div class="line"><br></div>
+          <div class="line"><span class="output">Found </span><span class="highlight">7 open P0s</span><span class="output"> across 3 projects</span></div>
+          <div class="line"><span class="green">Slack message sent to #engineering</span></div>
+          <div class="line"><br></div>
+          <div class="line"><span class="dim">^ MCP lets Claude talk to external tools</span></div>
+          <div class="line"><span class="dim">  Set up with: /mcp</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top">
+      <div class="feature-info">
+        <span class="tag">Skills</span><h3>Reusable Workflow Commands</h3>
+        <p class="desc">Turn any workflow into a slash command. Build once, use forever. Your team's playbook, codified.</p>
+        <p class="example-label">Example</p>
+        <p class="example-text">/deploy staging - runs tests, builds, pushes, notifies Slack. One command, full pipeline.</p>
+      </div>
+      <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">Custom skill in action</span></div>
+        <div class="terminal-body">
+          <div class="line"><span class="prompt">> </span><span class="cmd">/deploy staging</span></div>
+          <div class="line"><span class="dim">  ^ A custom command YOU created</span></div>
+          <div class="line"><br></div>
+          <div class="line"><span class="green">+</span><span class="output"> Tests passed (142/142)</span></div>
+          <div class="line"><span class="green">+</span><span class="output"> Build completed (42s)</span></div>
+          <div class="line"><span class="green">+</span><span class="output"> Pushed to staging-eu-west</span></div>
+          <div class="line"><span class="green">+</span><span class="output"> Notified #releases on Slack</span></div>
+          <div class="line"><span class="green">Deployed.</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top">
+      <div class="feature-info">
+        <span class="tag">Hooks</span><h3>Lifecycle Event Triggers</h3>
+        <p class="desc">Code that fires automatically - before every edit, after every build, on start. Automation baked into the dev loop.</p>
+        <p class="example-label">Example</p>
+        <p class="example-text">Auto-run lint + type-check before Claude saves any file. Catches errors before they exist.</p>
+      </div>
+      <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">.claude/hooks.json</span></div>
+        <div class="terminal-body">
+          <div class="line"><span class="purple">{</span></div>
+          <div class="line"><span class="output">  </span><span class="blue">"pre_edit"</span><span class="output">: [</span><span class="highlight">"eslint --fix"</span><span class="output">],</span></div>
+          <div class="line"><span class="output">  </span><span class="blue">"post_build"</span><span class="output">: [</span><span class="highlight">"npm test"</span><span class="output">],</span></div>
+          <div class="line"><span class="output">  </span><span class="blue">"on_start"</span><span class="output">: [</span><span class="highlight">"git pull"</span><span class="output">]</span></div>
+          <div class="line"><span class="purple">}</span></div>
+          <div class="line"><br></div>
+          <div class="line"><span class="dim">^ "pre_edit" = runs BEFORE Claude edits a file</span></div>
+          <div class="line"><span class="dim">  "post_build" = runs AFTER a build completes</span></div>
+          <div class="line"><span class="dim">  "on_start" = runs when Claude Code starts</span></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top">
+      <div class="feature-info">
+        <span class="tag">Marketplace</span><h3>Community Skill Packs</h3>
+        <p class="desc">Install pre-built packs for security, compliance, DevOps. The plugin ecosystem is live.</p>
+        <p class="example-label">Example</p>
+        <p class="example-text">Install a GDPR compliance pack that auto-scans for PII handling violations.</p>
+      </div>
+      <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">marketplace</span></div>
+        <div class="terminal-body">
+          <div class="line"><span class="prompt">> </span><span class="cmd">claude skill install gdpr-scanner</span></div>
+          <div class="line"><span class="dim">  ^ Install community-built skill packs</span></div>
+          <div class="line"><br></div>
+          <div class="line"><span class="green">+</span><span class="output"> Installed. New commands:</span></div>
+          <div class="line"><span class="output">  /gdpr-scan   </span><span class="dim">Scan for PII issues</span></div>
+          <div class="line"><span class="output">  /gdpr-report </span><span class="dim">Generate report</span></div>
+          <div class="line"><span class="output">  /gdpr-fix    </span><span class="dim">Auto-fix violations</span></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- LAYER 3: SCALE -->
+  <div class="layer layer-scale">
+    <div class="layer-header"><span class="layer-number">03</span><span class="layer-title">Scale - How It Multiplies</span><span class="layer-subtitle">This is where it gets interesting</span></div>
+
+    <div class="feature-block"><div class="feature-top"><div class="feature-info"><span class="tag">Agent SDK</span><h3>Build Your Own Agent</h3><p class="desc">The engine behind Claude Code, released as a library. Build custom agents on Anthropic's infrastructure.</p><p class="example-label">Example</p><p class="example-text">Build an "app review responder" that reads Play Store reviews and drafts replies in your brand voice.</p></div>
+      <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">review-agent.ts</span></div><div class="terminal-body"><div class="line"><span class="purple">import</span><span class="output"> { Agent } </span><span class="purple">from</span> <span class="highlight">'@anthropic/sdk'</span></div><div class="line"><br></div><div class="line"><span class="purple">const</span><span class="output"> reviewer = </span><span class="purple">new</span><span class="output"> Agent({</span></div><div class="line"><span class="output">  name: </span><span class="highlight">'review-responder'</span><span class="output">,</span></div><div class="line"><span class="output">  tools: [playStore, brandGuide],</span></div><div class="line"><span class="output">  instructions: </span><span class="highlight">"Read 1-2 star reviews,</span></div><div class="line"><span class="highlight">    draft empathetic response,</span></div><div class="line"><span class="highlight">    match brand voice guide."</span></div><div class="line"><span class="output">})</span></div><div class="line"><br></div><div class="line"><span class="dim">^ You write the rules, Claude does the work</span></div></div></div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top"><div class="feature-info"><span class="tag">Subagents</span><h3>Delegated Sub-Tasks</h3><p class="desc">Spin off isolated agents with their own context. Your main session stays clean. Delegation that works.</p><p class="example-label">Example</p><p class="example-text">"Refactor auth" - spawns one subagent for tests, one for migration, main thread handles architecture.</p></div>
+      <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">subagents at work</span></div><div class="terminal-body"><div class="line"><span class="purple">Main</span><span class="output"> - Refactoring auth module</span></div><div class="line"><br></div><div class="line"><span class="highlight">  agent-1:</span><span class="output"> Writing unit tests</span></div><div class="line"><span class="blue">  agent-2:</span><span class="output"> Creating DB migration</span></div><div class="line"><span class="green">  agent-3:</span><span class="output"> Updating API docs</span></div><div class="line"><br></div><div class="line"><span class="dim">^ Each agent works independently</span></div><div class="line"><span class="dim">  Results merge back to main session</span></div></div></div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top"><div class="feature-info"><span class="tag">Headless</span><h3>CI/CD Integration</h3><p class="desc">Run Claude Code without a human in the loop. Perfect for automated pipelines, PRs, and scheduled tasks.</p><p class="example-label">Example</p><p class="example-text">On every PR: Claude auto-reviews, suggests fixes, and comments directly on GitHub.</p></div>
+      <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">github-actions.yml</span></div><div class="terminal-body"><div class="line"><span class="blue">on</span><span class="output">: pull_request</span></div><div class="line"><span class="blue">jobs</span><span class="output">:</span></div><div class="line"><span class="output">  review:</span></div><div class="line"><span class="output">    steps:</span></div><div class="line"><span class="output">      - run: </span><span class="highlight">claude -p "Review this PR</span></div><div class="line"><span class="highlight">          for bugs and security issues.</span></div><div class="line"><span class="highlight">          Comment on the PR."</span></div><div class="line"><br></div><div class="line"><span class="dim">^ No human needed. Runs in CI pipeline.</span></div><div class="line"><span class="dim">  -p = print mode (non-interactive)</span></div></div></div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top"><div class="feature-info"><span class="tag">Multi-repo</span><h3>Cross-Repository Context</h3><p class="desc">Point Claude at multiple repos simultaneously. Perfect for microservices and monorepo architectures.</p><p class="example-label">Example</p><p class="example-text">"Find where the user service calls the billing service and trace the data flow end-to-end."</p></div>
+      <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">multi-repo</span></div><div class="terminal-body"><div class="line"><span class="prompt">> </span><span class="cmd">trace the user-to-billing data flow</span></div><div class="line"><br></div><div class="line"><span class="blue">Scanning:</span></div><div class="line"><span class="output">  /repos/user-service    </span><span class="green">indexed</span></div><div class="line"><span class="output">  /repos/billing-service </span><span class="green">indexed</span></div><div class="line"><span class="output">  /repos/api-gateway     </span><span class="green">indexed</span></div><div class="line"><br></div><div class="line"><span class="highlight">Data flow:</span></div><div class="line"><span class="output">  user-service/api/billing.ts:42</span></div><div class="line"><span class="output">  -> gateway/routes/billing.ts:18</span></div><div class="line"><span class="output">  -> billing-service/handlers/charge.ts:7</span></div></div></div>
+    </div></div>
+  </div>
+
+  <!-- LAYER 4: AUTOMATE -->
+  <div class="layer layer-auto">
+    <div class="layer-header"><span class="layer-number">04</span><span class="layer-title">Automate - How It Works Without You</span><span class="layer-subtitle">The "why am I still doing this manually?" layer</span></div>
+
+    <div class="feature-block"><div class="feature-top"><div class="feature-info"><span class="tag">GitHub Actions</span><h3>PR Auto-Reviewer</h3><p class="desc">Claude reviews every pull request automatically. Catches bugs, style issues, and security vulnerabilities before humans look.</p><p class="example-label">Example</p><p class="example-text">Every PR gets a review within 60 seconds. Claude catches a SQL injection the team missed.</p></div>
+      <div class="chat-mock">
+        <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">github.com - PR #347</span></div>
+        <div class="terminal-body" style="padding:12px 0">
+          <div class="chat-bubble user">PR #347: Add user search endpoint</div>
+          <div class="chat-bubble agent">Review by Claude Code:<br><br>1. SQL injection risk on line 42 - user input passed directly to query<br>2. Missing rate limiting on search endpoint<br>3. N+1 query in user serialization<br><br>Suggested fix attached as commit suggestion.</div>
+          <div class="chat-bubble system">Auto-fix applied: parameterized query + rate limit middleware</div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top"><div class="feature-info"><span class="tag">Scheduled</span><h3>Cron-Style Automation</h3><p class="desc">Schedule Claude to run tasks on a timer. Daily dependency checks, weekly reports, monthly audits.</p><p class="example-label">Example</p><p class="example-text">Every Monday 9am: Claude scans for outdated packages, creates a PR with updates.</p></div>
+      <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">scheduled task</span></div><div class="terminal-body"><div class="line"><span class="highlight">Monday 09:00 - Dependency Audit</span></div><div class="line"><br></div><div class="line"><span class="output">Scanning 847 dependencies...</span></div><div class="line"><span class="red">  12 outdated</span><span class="output"> (3 critical)</span></div><div class="line"><span class="green">  PR #412 created:</span></div><div class="line"><span class="output">  "Update 12 dependencies (3 security)"</span></div><div class="line"><br></div><div class="line"><span class="dim">^ Runs every week. No human trigger needed.</span></div></div></div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top"><div class="feature-info"><span class="tag">Issue to PR</span><h3>GitHub Issue Auto-Solver</h3><p class="desc">Tag an issue with a label, Claude picks it up, writes the code, opens a PR. End-to-end automation.</p><p class="example-label">Example</p><p class="example-text">Label a bug "claude-fix", come back to a ready PR with tests. Review and merge.</p></div>
+      <div class="chat-mock">
+        <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">github.com - Issue #89</span></div>
+        <div class="terminal-body" style="padding:12px 0">
+          <div class="chat-bubble user">Issue #89: Login button doesn't work on Safari<br>Label: claude-fix</div>
+          <div class="chat-bubble agent">I've identified the issue: Safari doesn't support the `gap` property in flexbox on older versions.<br><br>Fix: Replace `gap: 8px` with `margin` on child elements.<br>Tests added for Safari compatibility.</div>
+          <div class="chat-bubble system">PR #348 opened: "Fix Safari login button layout"<br>Tests: 14/14 passing</div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top"><div class="feature-info"><span class="tag">Memory</span><h3>Cross-Session Learning</h3><p class="desc">Claude remembers what it learned across sessions. Your codebase context compounds over time.</p><p class="example-label">Example</p><p class="example-text">Session 1: "Our auth uses JWT." Session 47: Claude automatically uses JWT for a new endpoint.</p></div>
+      <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">memory in action</span></div><div class="terminal-body"><div class="line"><span class="blue">Recalled context:</span></div><div class="line"><span class="output">  - Auth: JWT with refresh tokens</span></div><div class="line"><span class="output">  - DB: PostgreSQL with Prisma ORM</span></div><div class="line"><span class="output">  - Deploy: Vercel (prod), Railway (staging)</span></div><div class="line"><span class="output">  - Style: Tailwind, no inline CSS</span></div><div class="line"><br></div><div class="line"><span class="dim">^ Claude remembered all of this from</span></div><div class="line"><span class="dim">  previous sessions. No re-explaining.</span></div></div></div>
+    </div></div>
+  </div>
+
+  <!-- LAYER 5: PERFORM -->
+  <div class="layer layer-perf">
+    <div class="layer-header"><span class="layer-number">05</span><span class="layer-title">Perform - How to Get Better Output</span><span class="layer-subtitle">The difference between "meh" and "wow"</span></div>
+
+    <div class="feature-block"><div class="feature-top"><div class="feature-info"><span class="tag">Prompt Craft</span><h3>Context-Rich Prompting</h3><p class="desc">The more context you give, the better the output. Constraints, examples, and anti-patterns make Claude surgical.</p><p class="example-label">Example</p><p class="example-text">Bad: "Build login." Good: "Build login with email/password, rate limiting (5 attempts), and redirect to /dashboard on success."</p></div>
+      <div class="compare" style="margin:0">
+        <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">Vague prompt</span></div><div class="terminal-body"><div class="line"><span class="prompt">> </span><span class="cmd">build login</span></div><div class="line"><br></div><div class="line"><span class="dim">Result: Generic form, no validation,</span></div><div class="line"><span class="dim">no error handling, wrong styling.</span></div><div class="line"><span class="red">You'll spend 30min fixing it.</span></div></div></div>
+        <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">Rich prompt</span></div><div class="terminal-body"><div class="line"><span class="prompt">> </span><span class="cmd">build login with email/password,</span></div><div class="line"><span class="cmd">rate limiting (5 attempts/15min),</span></div><div class="line"><span class="cmd">redirect to /dashboard, match our</span></div><div class="line"><span class="cmd">existing Tailwind design system</span></div><div class="line"><span class="green">Result: Production-ready first try.</span></div></div></div>
+      </div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top"><div class="feature-info"><span class="tag">Checkpoints</span><h3>Undo Any Change</h3><p class="desc">Claude creates automatic checkpoints. Roll back any change with one command. No fear of breaking things.</p><p class="example-label">Example</p><p class="example-text">"That refactor broke the tests. Undo everything since the last checkpoint."</p></div>
+      <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">checkpoints</span></div><div class="terminal-body"><div class="line"><span class="blue">Checkpoints:</span></div><div class="line"><span class="output">  [3] 14:22 - Added auth middleware</span></div><div class="line"><span class="output">  [2] 14:18 - Created user model</span></div><div class="line"><span class="output">  [1] 14:15 - Initial setup</span></div><div class="line"><br></div><div class="line"><span class="prompt">> </span><span class="cmd">undo to checkpoint 2</span></div><div class="line"><span class="green">Restored to checkpoint 2.</span></div><div class="line"><span class="output">Auth middleware changes reverted.</span></div><div class="line"><br></div><div class="line"><span class="dim">^ Like Ctrl+Z but for entire codebases</span></div></div></div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top"><div class="feature-info"><span class="tag">Cost Control</span><h3>Token & Spend Awareness</h3><p class="desc">Track token usage, set budgets, understand what costs money. No surprise bills.</p><p class="example-label">Example</p><p class="example-text">"/cost shows $0.47 this session. Large codebase scan: $2-3. Monthly budget: set a cap."</p></div>
+      <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">/cost</span></div><div class="terminal-body"><div class="line"><span class="prompt">> </span><span class="cmd">/cost</span></div><div class="line"><br></div><div class="line"><span class="blue">Session cost:</span><span class="output"> $0.47</span></div><div class="line"><span class="output">  Input tokens:  12,847</span></div><div class="line"><span class="output">  Output tokens: 3,291</span></div><div class="line"><br></div><div class="line"><span class="blue">This month:</span><span class="output"> $18.30 / $50 budget</span></div><div class="line"><br></div><div class="line"><span class="dim">^ Pro tip: Smaller, focused prompts</span></div><div class="line"><span class="dim">  cost less than "do everything" prompts</span></div></div></div>
+    </div></div>
+
+    <div class="feature-block"><div class="feature-top"><div class="feature-info"><span class="tag">Permissions</span><h3>Fine-Grained Access Control</h3><p class="desc">Control what Claude can and can't do. Read-only mode, approve-before-write, full auto. Your choice.</p><p class="example-label">Example</p><p class="example-text">Allow Claude to read anything, but require approval before writing to /src/core/ or running shell commands.</p></div>
+      <div class="terminal"><div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">permission modes</span></div><div class="terminal-body"><div class="line"><span class="blue">Permission levels:</span></div><div class="line"><br></div><div class="line"><span class="green">  ask</span><span class="output">     - Ask before every action</span></div><div class="line"><span class="highlight">  auto</span><span class="output">    - Auto-approve safe actions</span></div><div class="line"><span class="red">  yolo</span><span class="output">    - Auto-approve everything</span></div><div class="line"><br></div><div class="line"><span class="output">Current: </span><span class="highlight">auto</span></div><div class="line"><span class="dim">  Reads: auto-approved</span></div><div class="line"><span class="dim">  Writes: ask first</span></div><div class="line"><span class="dim">  Shell: ask first</span></div></div></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ====================== SECTION 5: COMMANDS ====================== -->
+<div class="section" id="commands">
+  <div class="section-header">
+    <div class="section-icon" style="background:var(--accent-build-bg);color:var(--accent-build)">/</div>
+    <div class="section-title">Every Slash Command - Basic to Hidden</div>
+  </div>
+
+  <div class="info-box blue">
+    <h4>How slash commands work</h4>
+    <p>Type these inside Claude Code (after running <code style="font-family:'JetBrains Mono';font-size:12px;background:var(--terminal-bg);color:#F0A05A;padding:2px 6px;border-radius:4px">claude</code>). They start with <strong>/</strong> and do specific things. Think of them as shortcuts.</p>
+  </div>
+
+  <table class="cmd-table">
+    <thead><tr><th>Command</th><th>What it does</th><th>Level</th></tr></thead>
+    <tbody>
+      <tr><td><code>/help</code></td><td>Show all commands and usage tips</td><td><span class="level basic">Basic</span></td></tr>
+      <tr><td><code>/cost</code></td><td>Show token usage and estimated cost this session</td><td><span class="level basic">Basic</span></td></tr>
+      <tr><td><code>/clear</code></td><td>Clear conversation history (fresh start)</td><td><span class="level basic">Basic</span></td></tr>
+      <tr><td><code>/compact</code></td><td>Summarize conversation to save context space</td><td><span class="level basic">Basic</span></td></tr>
+      <tr><td><code>/init</code></td><td>Create a CLAUDE.md file for your project</td><td><span class="level basic">Basic</span></td></tr>
+      <tr><td><code>/config</code></td><td>Open settings (permissions, themes, behavior)</td><td><span class="level mid">Mid</span></td></tr>
+      <tr><td><code>/model</code></td><td>Switch between Claude models (Sonnet, Opus)</td><td><span class="level mid">Mid</span></td></tr>
+      <tr><td><code>/mcp</code></td><td>Manage MCP server connections (Slack, Jira, etc.)</td><td><span class="level mid">Mid</span></td></tr>
+      <tr><td><code>/review</code></td><td>Review git changes in current branch</td><td><span class="level mid">Mid</span></td></tr>
+      <tr><td><code>/pr-comments</code></td><td>View and address PR review comments</td><td><span class="level mid">Mid</span></td></tr>
+      <tr><td><code>/memory</code></td><td>View and manage what Claude remembers</td><td><span class="level adv">Advanced</span></td></tr>
+      <tr><td><code>/permissions</code></td><td>Fine-tune what Claude can read/write/execute</td><td><span class="level adv">Advanced</span></td></tr>
+      <tr><td><code>/vim</code></td><td>Toggle vim keybindings in the terminal</td><td><span class="level adv">Advanced</span></td></tr>
+      <tr><td><code>/login</code></td><td>Switch accounts or re-authenticate</td><td><span class="level adv">Advanced</span></td></tr>
+      <tr><td><code>/doctor</code></td><td>Diagnose installation and connection issues</td><td><span class="level hidden">Hidden</span></td></tr>
+      <tr><td><code>/bug</code></td><td>Report a bug directly to Anthropic</td><td><span class="level hidden">Hidden</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="cmd-explain"><strong>Pro tip:</strong> You don't need to memorize these. Just type <code>/</code> and Claude Code will show autocomplete suggestions. Start with <code>/help</code> and <code>/cost</code> - they're the most useful for beginners.</div>
+</div>
+
+<!-- ====================== SECTION 6: MINDSET ====================== -->
+<div class="section" id="mindset">
+  <div class="section-header">
+    <div class="section-icon" style="background:var(--accent-scale-bg);color:var(--accent-scale)">*</div>
+    <div class="section-title">The PM Mindset Shift</div>
+  </div>
+
+  <div class="info-box purple">
+    <h4>This changes your role</h4>
+    <p>Claude Code doesn't just help developers code faster. It changes what's possible for PMs. Here's the shift.</p>
+  </div>
+
+  <div class="compare">
+    <div class="compare-card">
+      <h3 style="background:var(--accent-perf-bg);color:var(--accent-perf)">Before Claude Code</h3>
+      <div class="body">
+        <p><strong>Write specs</strong> and hand them to engineering</p>
+        <p><strong>Wait days</strong> for a prototype</p>
+        <p><strong>Describe bugs</strong> in Jira tickets</p>
+        <p><strong>Ask "is this possible?"</strong> and wait for estimates</p>
+        <p><strong>Review PRs</strong> you can't fully understand</p>
+      </div>
+    </div>
+    <div class="compare-card">
+      <h3 style="background:var(--accent-auto-bg);color:var(--accent-auto)">After Claude Code</h3>
+      <div class="body">
+        <p><strong>Build prototypes yourself</strong> in minutes</p>
+        <p><strong>Validate ideas</strong> before writing any spec</p>
+        <p><strong>Find bugs</strong> by asking Claude to trace the code</p>
+        <p><strong>Know what's possible</strong> by trying it directly</p>
+        <p><strong>Understand PRs</strong> by asking Claude to explain them</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="terminal rounded">
+    <div class="terminal-bar"><span class="terminal-dot r"></span><span class="terminal-dot y"></span><span class="terminal-dot g"></span><span class="terminal-title">the PM power move</span></div>
+    <div class="terminal-body">
+      <div class="line"><span class="dim">-- Instead of writing a ticket... --</span></div>
+      <div class="line"><br></div>
+      <div class="line"><span class="prompt">> </span><span class="cmd">Build a quick prototype of a customer</span></div>
+      <div class="line"><span class="cmd">  churn prediction dashboard. Use our</span></div>
+      <div class="line"><span class="cmd">  existing user_events table. Show a</span></div>
+      <div class="line"><span class="cmd">  chart of churn risk by cohort.</span></div>
+      <div class="line"><br></div>
+      <div class="line"><span class="highlight">Creating prototype...</span></div>
+      <div class="line"><span class="green">Done. Open localhost:3000 to see it.</span></div>
+      <div class="line"><br></div>
+      <div class="line"><span class="dim">-- Now show it in the stakeholder meeting --</span></div>
+      <div class="line"><span class="dim">-- instead of showing a Figma mockup. --</span></div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p>"The best product managers won't just specify software.<br>They'll build the first version and iterate from there."</p>
+    <div class="attribution">- The new reality of AI-assisted product development</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function switchOS(os) {
+  document.querySelectorAll('.os-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.os-content').forEach(c => c.classList.remove('active'));
+  if (os === 'mac') {
+    document.querySelectorAll('.os-tab')[0].classList.add('active');
+    document.getElementById('os-mac').classList.add('active');
+  } else {
+    document.querySelectorAll('.os-tab')[1].classList.add('active');
+    document.getElementById('os-win').classList.add('active');
+  }
+}
+</script>
+</body>
+</html>
